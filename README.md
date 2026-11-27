@@ -17,3 +17,14 @@ Download video / MP3 / foto dari Instagram, YouTube, TikTok, X, Pinterest (dan s
 
 Kode di folder ini langsung dipakai container (di-mount ke /app). Habis ubah kode: restart container.
 yt-dlp + gallery-dl di-update otomatis tiap container nyala.
+
+## Jalanin di PC sendiri (buat tim)
+Butuh: [Node.js](https://nodejs.org) 20+, Python 3, ffmpeg.
+```
+git clone https://github.com/magnoliateam/magnolbest.git
+cd magnolbest
+pip install -U "yt-dlp[default]" gallery-dl
+node server.js
+```
+Buka http://localhost:4322 — hasil masuk `download/`. Di Windows: `winget install Gyan.FFmpeg` buat ffmpeg.
+Kalau Python dipanggil `python` (bukan `py`/`python3`), jalankan dengan env `PY=python`.
