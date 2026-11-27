@@ -1,0 +1,7 @@
+download/
+cookies/
+jobs-*.json
+server.log
+*.lnk
+Thumbs.db
+.DS_Store

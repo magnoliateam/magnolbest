@@ -1,0 +1,11 @@
+# Container Manager > Project > Create > path: docker/magnolia-downloader
+services:
+  magnolia-downloader:
+    build: .
+    image: magnolia-downloader:latest
+    container_name: magnolia-downloader
+    restart: unless-stopped
+    ports:
+      - "4322:4322"
+    volumes:
+      - "/volume1/homes/TimACRE_AMARK/Magnolia Downloader:/app"   # kode + download/ + cookies/
