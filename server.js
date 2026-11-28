@@ -387,8 +387,18 @@ async function mulaiTailscale() {
   d.on('exit', c => { ts.status = 'mati (kode ' + c + ')'; });
   await new Promise(r => setTimeout(r, 4000));
   // belum login -> link login muncul di /api/tailscale
-  tsc(['up', '--hostname=magnolia', '--timeout=0'], l => { const m = /https:\/\/login\.tailscale\.com\/\S+/.exec(l); if (m) { ts.login = m[0]; ts.status = 'perlu login'; } })
-    .then(async () => { ts.login = ''; await tsCek(); await tsc(['serve', '--bg', '--http=80', 'http://127.0.0.1:' + PORT]); await tsCek(); });
+  // login gagal / batal -> ulang lagi biar selalu ada link login yang hidup
+  const naik = () => tsc(['up', '--hostname=magnolia', '--timeout=0'], l => { const m = /https:\/\/login\.tailscale\.com\/\S+/.exec(l); if (m) { ts.login = m[0]; ts.status = 'perlu login'; } })
+    .then(async () => { await tsCek(); if (ts.status !== 'jalan') { await new Promise(r => setTimeout(r, 5000)); return naik(); } });
+  naik().then(async () => { ts.login = ''; await tsCek();
+      // Funnel = link https publik (orang luar cukup buka browser, nggak perlu install Tailscale). App tetap dikunci password (akses.txt).
+      await tsc(['serve', '--bg', '--http=80', 'http://127.0.0.1:' + PORT]);           // http://magnolia (device yang ada Tailscale)
+      ts.funnel = 'nyalain';
+      // kalau Funnel/HTTPS belum diizinkan di tailnet, perintah ini nunggu sambil ngasih link izin
+      const f = await tsc(['funnel', '--bg', 'http://127.0.0.1:' + PORT], l => { const m = /https:\/\/login\.tailscale\.com\/\S+/.exec(l); if (m) { ts.funnelIzin = m[0]; ts.funnel = 'perlu diizinkan'; } });
+      await tsCek();
+      if (f.code === 0) { ts.funnel = 'aktif'; ts.funnelIzin = ''; ts.url = ts.nama ? 'https://' + ts.nama : ''; }
+      else ts.funnel = 'gagal: ' + f.out.trim().split('\n').pop().slice(0, 200); });
   setInterval(tsCek, 30e3); setTimeout(tsCek, 8000);
 }
 mulaiTailscale().catch(e => { ts.status = 'gagal: ' + e.message; });
