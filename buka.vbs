@@ -10,7 +10,7 @@ Function Hidup()
   h.setTimeouts 1500, 1500, 1500, 1500
   h.open "GET", url & "api/status", False
   h.send
-  Hidup = (Err.Number = 0 And h.status = 200)
+  Hidup = (Err.Number = 0 And (h.status = 200 Or h.status = 401))
 End Function
 
 If Not Hidup() Then url = "http://localhost:4322/"

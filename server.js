@@ -281,9 +281,27 @@ function sendFile(req, res, f, unduh) {
 }
 const body = req => new Promise(ok => { let b = ''; req.on('data', d => { b += d; if (b.length > 1e6) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch { ok({}); } }); });
 
+// Login: password di file akses.txt (TIDAK ikut ke GitHub). File nggak ada / kosong = tanpa login.
+const crypto = require('crypto'), AKSES = path.join(ROOT, 'akses.txt');
+const sandi = () => { try { return fs.readFileSync(AKSES, 'utf8').trim(); } catch { return ''; } };
+const tokenDari = s => crypto.createHash('sha256').update('magnolia|' + s).digest('hex');
+const kukis = req => Object.fromEntries(String(req.headers.cookie || '').split(/;\s*/).filter(x => x.includes('=')).map(x => { const i = x.indexOf('='); return [x.slice(0, i), x.slice(i + 1)]; }));
+const gagalLogin = {};                                            // ip -> [jumlah salah, waktu] (rem tebak-tebakan password)
+const ipDari = req => String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+const sudahLogin = req => { const s = sandi(); if (!s) return true; const t = kukis(req).mg || '', ok = tokenDari(s);
+  return t.length === ok.length && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(ok)); };
+
 function handle(req, res) {
   const u = new URL(req.url, 'http://x'), p = u.pathname;
   const json = (o, c = 200) => { res.writeHead(c, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
+  if (p === '/api/login' && req.method === 'POST') { body(req).then(d => {
+    const ip = ipDari(req), g = gagalLogin[ip] || [0, 0], s = sandi();
+    if (g[0] >= 5 && Date.now() - g[1] < 60e3) return json({ ok: 0, error: 'Kebanyakan salah, tunggu 1 menit.' }, 429);
+    if (!s || String(d.pass || '') === s) { delete gagalLogin[ip];
+      res.setHeader('Set-Cookie', `mg=${tokenDari(s)}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax`); return json({ ok: 1 }); }
+    gagalLogin[ip] = [g[0] + 1, Date.now()]; json({ ok: 0, error: 'Password salah.' }, 401); }); return true; }
+  if (p === '/api/logout' && req.method === 'POST') { res.setHeader('Set-Cookie', 'mg=; Path=/; Max-Age=0'); json({ ok: 1 }); return true; }
+  if ((p.startsWith('/api/') || /^\/(f|unduh)\//.test(p)) && !sudahLogin(req)) { json({ error: 'login', login: 1 }, 401); return true; }
   if (p === '/') { sendFile(req, res, path.join(__dirname, 'index.html')); return true; }
   { const m = /^\/(logo\.svg|icon-192\.png|icon-512\.png|manifest\.webmanifest|sw\.js)$/.exec(p); if (m) { sendFile(req, res, path.join(__dirname, 'app', m[1])); return true; } }
   if (p === '/api/jobs') { json(jobs.slice(-40).reverse()); return true; }
