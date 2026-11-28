@@ -213,7 +213,7 @@ code{background:#222;padding:1px 5px;border-radius:5px}
 // kebuka sebagai file (file:///...index.html) -> nggak bisa ngobrol sama server; pindah ke alamat server NAS
 if(location.protocol==='file:')location.replace('http://192.168.1.12:4322/');
 // dibuka dari GitHub Pages (cuma tampilan, nggak ada server) -> lempar ke server asli di NAS
-const SERVER_PUBLIK='';  // link Tailscale Funnel NAS (https://magnolia.xxx.ts.net), diisi setelah NAS login Tailscale
+const SERVER_PUBLIK='https://magnolia.tail7d0759.ts.net/';  // link Tailscale Funnel NAS (https://magnolia.xxx.ts.net), diisi setelah NAS login Tailscale
 if(/github\.io$/.test(location.hostname)){if(SERVER_PUBLIK)location.replace(SERVER_PUBLIK);
  else document.addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<div style="min-height:100vh;display:grid;place-items:center;padding:16px;text-align:center;font-family:system-ui;color:#fff;background:#0b0b0b"><div style="max-width:380px;display:grid;gap:14px"><h2 style="margin:0">Magnolia Downloader</h2><p style="margin:0;opacity:.75">Server-nya ada di NAS kantor. Link dari luar kantor lagi disiapin.</p><a href="http://192.168.1.12:4322/" style="padding:14px;border-radius:14px;background:#C6F432;color:#000;font-weight:700;text-decoration:none">Buka (jaringan kantor)</a></div></div>';});}
 const $=s=>document.querySelector(s),A='/api/';
