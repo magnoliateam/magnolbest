@@ -5,3 +5,5 @@ server.log
 *.lnk
 Thumbs.db
 .DS_Store
+.cache/
+.tailscale/

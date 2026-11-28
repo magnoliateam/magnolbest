@@ -10,7 +10,12 @@ const PY = process.env.PY || (process.platform === 'win32' ? 'py' : 'python3');
 const MAXJALAN = 2;                                               // download paralel
 const VIDEO = /\.(mp4|mov|webm|mkv|m4v)$/i, AUDIO = /\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i, IMG = /\.(jpe?g|png|webp|gif|heic)$/i;
 const TIPE = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mkv': 'video/x-matroska', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.wav': 'audio/wav', '.flac': 'audio/flac',
-  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json',
+  '.txt': 'text/plain; charset=utf-8', '.srt': 'text/plain; charset=utf-8' };
+const TMP = path.join(OUT, '.tmp');                               // audio sementara buat transkrip
+// model Whisper disimpan di folder project (NAS) biar nggak download ulang tiap container dibuat ulang
+if (process.platform !== 'win32' && !process.env.HF_HOME) process.env.HF_HOME = path.join(ROOT, '.cache', 'hf');
+const namaAman = s => String(s || 'tanpa judul').replace(/[<>:"/\\|?*\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '').slice(0, 70) || 'tanpa judul';
 fs.mkdirSync(OUT, { recursive: true });
 
 let jobs = []; try { jobs = JSON.parse(fs.readFileSync(JOBS, 'utf8')); } catch {}
@@ -65,7 +70,8 @@ async function info(url) {
     if (d) {
       const E = d.entries ? d.entries.filter(Boolean) : null, x = E && E[0] && !d.thumbnail ? E[0] : d;
       const F = (d.formats || (x && x.formats) || []);
-      const tinggi = [...new Set(F.filter(f => f.vcodec && f.vcodec !== 'none' && f.height).map(f => f.height))].sort((a, b) => b - a);
+      // resolusi yang tersedia (sisi terpendek: video vertikal 1080x1920 = 1080p)
+      const tinggi = [...new Set(F.filter(f => f.vcodec && f.vcodec !== 'none' && f.height).map(f => f.width ? Math.min(f.width, f.height) : f.height))].sort((a, b) => b - a);
       const gambar = !tinggi.length && F.length && F.every(f => /jpe?g|png|webp/.test(f.ext || ''));
       return { ok: 1, url, platform: platform(url), judul: d.title || d.description || x.title || '', akun: d.uploader || d.channel || d.uploader_id || x.uploader || '',
         thumb: d.thumbnail || x.thumbnail || (d.thumbnails && d.thumbnails.slice(-1)[0] && d.thumbnails.slice(-1)[0].url) || '', durasi: d.duration || x.duration || 0,
@@ -80,8 +86,12 @@ async function info(url) {
 }
 
 // ---------- download ----------
+// kualitas: 'best' = otomatis H.264 (aman Premiere/HP, maks ~1080p), angka = resolusi persis (sisi terpendek, 2160 = 4K), 'max' = paling tinggi
+// "res" di yt-dlp = sisi terpendek, jadi video vertikal 1080x1920 tetap dihitung 1080p
 function argsVideo(k) {
-  const sort = k === 'max' ? 'res,fps,vcodec,acodec:m4a' : 'vcodec:h264,res' + (/^\d+$/.test(k) ? ':' + k : '') + ',acodec:m4a';   // default H.264 = aman buat Premiere/HP
+  const sort = k === 'max' ? 'res,fps,vcodec:h264,acodec:m4a'
+    : /^\d+$/.test(k) ? `res:${k},vcodec:h264,fps,acodec:m4a`        // >1080 di YouTube biasanya VP9/AV1 (nggak ada H.264)
+    : 'vcodec:h264,res,acodec:m4a';
   return ['-f', 'bv*+ba/b', '-S', sort, '--merge-output-format', 'mp4'];
 }
 async function jalankan(job) {
@@ -89,9 +99,10 @@ async function jalankan(job) {
   // download/<Platform>/<Video|Audio|Gambar>/
   const sub = k => { const d = path.join(OUT, job.platform, k); fs.mkdirSync(d, { recursive: true }); return d; };
   const rel = f => path.relative(OUT, f).split(path.sep).join('/');
-  const dir = sub(job.mode === 'audio' ? 'Audio' : job.mode === 'foto' ? 'Gambar' : 'Video');
+  const dir = sub(job.mode === 'audio' ? 'Audio' : job.mode === 'foto' ? 'Gambar' : job.mode === 'transkrip' ? 'Transkrip' : 'Video');
   let r;
-  if (job.mode === 'foto') {
+  if (job.mode === 'transkrip') r = await transkrip(job, dir, rel);
+  else if (job.mode === 'foto') {
     job.tahap = 'download foto';
     r = await run(['-m', 'gallery_dl', '-D', dir, ...ckArgs(job.platform), job.url], { job, onLine: l => { l = l.trim().replace(/^#\s*/, ''); if (l && fs.existsSync(l)) { job.file.push(l); job.tahap = job.file.length + ' file'; } } });
     // post campuran (foto + video): video-nya dipindah ke folder Video
@@ -119,8 +130,109 @@ async function jalankan(job) {
   job.selesai = new Date().toISOString(); save();
 }
 function antrikan() {
-  const jalan = jobs.filter(j => j.status === 'jalan').length;
-  for (const j of jobs.filter(j => j.status === 'antri').slice(0, Math.max(0, MAXJALAN - jalan))) jalankan(j).catch(e => { j.status = 'gagal'; j.pesan = String(e.message || e); save(); }).finally(antrikan);
+  const J = jobs.filter(j => j.status === 'jalan');
+  let slot = MAXJALAN - J.length, whisper = J.some(j => j.mode === 'transkrip');   // Whisper berat -> cuma 1 transkrip sekaligus
+  for (const j of jobs.filter(j => j.status === 'antri')) {
+    if (slot <= 0) break;
+    if (j.mode === 'transkrip') { if (whisper) continue; whisper = true; }
+    slot--; jalankan(j).catch(e => { j.status = 'gagal'; j.pesan = String(e.message || e); save(); }).finally(antrikan);
+  }
+}
+
+// ---------- transkrip ----------
+// subtitle .srt -> teks biasa (auto-caption YouTube sering ngulang baris, dibuang)
+// Subtitle otomatis YouTube = "teks berjalan": tiap baris muncul 2-3x (pas masuk, lalu naik ke atas) + cue 10 ms buat transisi.
+// Dirapihin: cue super pendek dibuang, dan tiap cue cuma ambil baris yang belum pernah keluar -> SRT bersih, tanpa ulangan.
+function rapikanSrt(srt) {
+  const C = [], baru = [], L = srt.replace(/\r/g, '').split('\n');
+  const t = (h, mi, s, ms) => +h * 3600 + +mi * 60 + +s + +ms / 1000;
+  // dibaca per baris (bukan per blok): di subtitle otomatis kadang ada baris kosong di antara waktu dan teks
+  for (let i = 0; i < L.length; i++) {
+    const m = /(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)/.exec(L[i]);
+    if (m) { C.push({ a: t(m[1], m[2], m[3], m[4]), z: t(m[5], m[6], m[7], m[8]), waktu: L[i].trim(), baris: [] }); continue; }
+    const s = L[i].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    if (!s || !C.length) continue;
+    if (/^\d+$/.test(s) && /-->/.test(L[i + 1] || '')) continue;      // nomor urut cue
+    C[C.length - 1].baris.push(s);
+  }
+  const sudah = [];
+  for (const c of C) {
+    if (c.z - c.a < 0.1) continue;
+    const n = c.baris.filter(l => !sudah.slice(-4).includes(l));
+    if (!n.length) continue;
+    sudah.push(...n); baru.push({ waktu: c.waktu, teks: n.join('\n') });
+  }
+  return baru.map((c, i) => `${i + 1}\n${c.waktu}\n${c.teks}\n`).join('\n');
+}
+function srtKeTeks(srt) {
+  const out = [];
+  for (const b of srt.replace(/\r/g, '').split(/\n\s*\n/)) {
+    const t = b.split('\n').filter(l => l && !/^\d+$/.test(l.trim()) && !/-->/.test(l)).join(' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    if (t && t !== out[out.length - 1]) out.push(t);
+  }
+  const para = []; let cur = '';
+  for (const t of out) { cur = (cur + ' ' + t).trim(); if (cur.length > 400 && /[.?!]$/.test(cur)) { para.push(cur); cur = ''; } }
+  if (cur) para.push(cur);
+  return para.join('\n\n') + '\n';
+}
+async function whisper(job, src, base) {
+  job.tahap = 'transkrip (Whisper)'; job.persen = 0; save();
+  return run(['-u', path.join(__dirname, 'transcribe.py'), src, base, job.bahasa || 'auto'], { job, onLine: l => {
+    let m = /^PRG\|([\d.]+)\|(.*)$/.exec(l.trim()); if (m) { job.persen = +m[1]; job.tahap = m[2] === 'transkrip' ? 'transkrip (Whisper)' : m[2]; job.speed = ''; job.eta = ''; return; }
+    m = /^LANG\|(\w+)/.exec(l.trim()); if (m) job.bahasaDeteksi = m[1];
+  } });
+}
+async function transkrip(job, dir, rel) {
+  fs.mkdirSync(TMP, { recursive: true });
+  let base, src, tmp = null, r;
+  if (job.sumber) {                                               // file yang sudah ada di download/
+    src = safeJoin(OUT, job.sumber); if (!src || !fs.existsSync(src)) return { code: 1, err: 'File sumber nggak ada lagi.' };
+    base = path.join(dir, path.parse(src).name);
+  } else {
+    // 1) YouTube: kalau ada subtitle (manual / auto bahasa asli) -> ambil itu, jauh lebih cepat dari Whisper
+    if (job.platform === 'YouTube') {
+      job.tahap = 'cek subtitle'; save();
+      const i = await run(['-m', 'yt_dlp', '-J', '--no-playlist', '--no-warnings', ...ckArgs(job.platform), job.url], { timeout: 90e3 });
+      let d = null; try { d = JSON.parse(i.out); } catch {}
+      if (d) {
+        base = path.join(dir, namaAman(d.title) + ` [${d.id}]`); job.judul = job.judul || d.title;
+        const L = job.bahasa && job.bahasa !== 'auto' ? job.bahasa : String(d.language || '').split('-')[0];
+        const man = Object.keys(d.subtitles || {}).filter(k => k !== 'live_chat'), oto = Object.keys(d.automatic_captions || {});
+        let key = L && man.find(k => k === L || k.startsWith(L + '-')), auto = false;
+        if (!key && L) { key = oto.find(k => k === L + '-orig') || oto.find(k => k === L); auto = !!key; }
+        if (!key && !L && man.length === 1) key = man[0];
+        if (key) {
+          job.tahap = 'ambil subtitle YouTube'; save();
+          const tb = path.join(TMP, job.id);
+          r = await run(['-m', 'yt_dlp', '--skip-download', '--no-playlist', '--no-warnings', auto ? '--write-auto-subs' : '--write-subs', '--sub-langs', key, '--convert-subs', 'srt', '-o', tb + '.%(ext)s', ...ckArgs(job.platform), job.url], { job });
+          const f = fs.readdirSync(TMP).find(x => x.startsWith(job.id + '.') && x.endsWith('.srt'));
+          if (f) {
+            const srt = rapikanSrt(fs.readFileSync(path.join(TMP, f), 'utf8')); fs.rmSync(path.join(TMP, f), { force: true });
+            fs.writeFileSync(base + '.srt', srt); fs.writeFileSync(base + '.txt', srtKeTeks(srt));
+            job.bahasaDeteksi = key; job.sumberTeks = auto ? 'subtitle otomatis YouTube' : 'subtitle YouTube';
+            job.file = [rel(base + '.txt')]; return { code: 0 };
+          }
+        }
+      }
+    }
+    // 2) download audio sementara -> Whisper
+    job.tahap = 'download audio'; save();
+    r = await run(['-m', 'yt_dlp', '--no-playlist', '--no-warnings', '--color', 'no_color', '--newline', '--progress', '-f', 'ba/b',
+      '--progress-template', 'download:PRG|%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s',
+      '--print', 'after_move:FILE|%(filepath)s', '--print', 'after_move:NAMA|%(id)s|%(title)s', '--no-simulate',
+      '-o', path.join(TMP, job.id + '.%(ext)s'), ...ckArgs(job.platform), job.url], { job, onLine: l => {
+        let m = /^PRG\|\s*([\d.]+)%\|([^|]*)\|(.*)$/.exec(l.trim()); if (m) { job.persen = +m[1]; job.speed = m[2].trim(); job.eta = m[3].trim(); return; }
+        m = /^FILE\|(.+)$/.exec(l.trim()); if (m) tmp = m[1];
+        m = /^NAMA\|([^|]*)\|(.*)$/.exec(l.trim()); if (m) { base = path.join(dir, namaAman(m[2]) + ` [${m[1]}]`); job.judul = job.judul || m[2]; }
+      } });
+    if (!tmp || !fs.existsSync(tmp)) return r.code ? r : { code: 1, err: 'Audio nggak kedownload.' };
+    src = tmp; base = base || path.join(dir, job.id);
+  }
+  r = await whisper(job, src, base);
+  if (tmp) fs.rmSync(tmp, { force: true });
+  if (r.code === 0 && fs.existsSync(base + '.txt')) { job.file = [rel(base + '.txt')]; job.sumberTeks = 'Whisper'; }
+  else if (/No module named .faster_whisper/.test(r.err)) r.err = 'Whisper belum terpasang (pip install faster-whisper)';
+  return r;
 }
 
 // ---------- daftar hasil ----------
@@ -138,8 +250,15 @@ function daftar() {
       try { const st = fs.statSync(path.join(d, f)); L.push({ name: rp + f, platform: p, jenis: VIDEO.test(f) ? 'video' : 'audio', thumb: th ? rp + th : null, size: st.size, mtime: st.mtimeMs }); } catch {}
     }
     for (const f of isi) if (IMG.test(f) && !pakaiThumb.has(f)) try { const st = fs.statSync(path.join(d, f)); L.push({ name: rp + f, platform: p, jenis: 'foto', thumb: rp + f, size: st.size, mtime: st.mtimeMs }); } catch {}
+    // transkrip: .txt (+ .srt nama sama), cuplikan awal buat preview
+    for (const f of isi) if (/\.txt$/i.test(f)) try {
+      const fp = path.join(d, f), st = fs.statSync(fp), b = Buffer.alloc(Math.min(st.size, 600)), fd = fs.openSync(fp, 'r'); fs.readSync(fd, b, 0, b.length, 0); fs.closeSync(fd);
+      const srt = f.replace(/\.txt$/i, '.srt');
+      L.push({ name: rp + f, platform: p, jenis: 'transkrip', srt: set.has(srt) ? rp + srt : null, cuplikan: b.toString('utf8').replace(/�+$/, ''), size: st.size, mtime: st.mtimeMs });
+    } catch {}
   };
   for (const p of fs.readdirSync(OUT)) {
+    if (p.startsWith('.')) continue;
     const d = path.join(OUT, p); if (!isDir(d)) continue;
     scan(d, p + '/', p);
     for (const k of fs.readdirSync(d)) if (isDir(path.join(d, k))) scan(path.join(d, k), p + '/' + k + '/', p);
@@ -169,14 +288,22 @@ function handle(req, res) {
   { const m = /^\/(logo\.svg|icon-192\.png|icon-512\.png|manifest\.webmanifest|sw\.js)$/.exec(p); if (m) { sendFile(req, res, path.join(__dirname, 'app', m[1])); return true; } }
   if (p === '/api/jobs') { json(jobs.slice(-40).reverse()); return true; }
   if (p === '/api/files') { json(daftar()); return true; }
+  if (p === '/api/tailscale') { json(ts); return true; }
   if (p === '/api/status') { json({ cookies: Object.keys(CK).filter(k => cookieFile(k)), folder: OUT, nas: process.platform !== 'win32' }); return true; }
   if (p === '/api/info' && req.method === 'POST') { body(req).then(async d => { const url = String(d.url || '').trim(); if (!isUrl(url)) return json({ ok: 0, error: 'Itu bukan link.' }, 400); json(await info(url)); }); return true; }
   if (p === '/api/download' && req.method === 'POST') {
     body(req).then(d => {
+      const mode = ['video', 'audio', 'foto', 'transkrip'].includes(d.mode) ? d.mode : 'video', kualitas = /^(best|max|\d{3,4})$/.test(d.kualitas) ? d.kualitas : 'best';
+      const bahasa = /^(auto|[a-z]{2})$/.test(d.bahasa) ? d.bahasa : 'auto';
+      // transkrip file yang sudah ada di download/
+      if (d.file) {
+        const f = safeJoin(OUT, String(d.file)); if (!f || !fs.existsSync(f) || !(VIDEO.test(f) || AUDIO.test(f))) return json({ error: 'File nggak ada / bukan video-audio.' }, 400);
+        const job = { id: Date.now().toString(36), url: '', sumber: String(d.file), platform: String(d.file).split('/')[0], mode: 'transkrip', bahasa, judul: path.parse(f).name.replace(/\s*\[[^\]]+\]$/, ''), thumb: '', status: 'antri', dibuat: new Date().toISOString() };
+        jobs.push(job); save(); antrikan(); return json({ ok: 1, jobs: [job] });
+      }
       const urls = (Array.isArray(d.urls) ? d.urls : [d.url]).map(s => String(s || '').trim()).filter(isUrl);
       if (!urls.length) return json({ error: 'Tempel link dulu.' }, 400);
-      const mode = ['video', 'audio', 'foto'].includes(d.mode) ? d.mode : 'video', kualitas = /^(best|max|\d{3,4})$/.test(d.kualitas) ? d.kualitas : 'best';
-      const baru = urls.slice(0, 50).map((url, i) => ({ id: Date.now().toString(36) + i, url, platform: platform(url), mode: d.urls ? (platform(url) === 'Pinterest' && mode === 'video' ? 'video' : mode) : mode, kualitas,
+      const baru = urls.slice(0, 50).map((url, i) => ({ id: Date.now().toString(36) + i, url, platform: platform(url), mode, kualitas, bahasa,
         judul: d.urls ? '' : String(d.judul || '').slice(0, 200), thumb: d.urls ? '' : String(d.thumb || ''), status: 'antri', dibuat: new Date().toISOString() }));
       jobs.push(...baru); save(); antrikan(); json({ ok: 1, jobs: baru });
     }); return true;
@@ -185,11 +312,21 @@ function handle(req, res) {
   if (p === '/api/ulang' && req.method === 'POST') { body(req).then(d => { const j = jobs.find(x => x.id === d.id); if (j && /gagal|batal/.test(j.status)) { Object.assign(j, { status: 'antri', pesan: '', persen: 0 }); save(); antrikan(); } json({ ok: 1 }); }); return true; }
   if (p === '/api/hapusjob' && req.method === 'POST') { body(req).then(d => { jobs = jobs.filter(x => x.id !== d.id || /jalan/.test(x.status)); save(); json({ ok: 1 }); }); return true; }
   if (p === '/api/bersih' && req.method === 'POST') { jobs = jobs.filter(x => /antri|jalan/.test(x.status)); save(); json({ ok: 1 }); return true; }
+  // hapus 1 file ({file}) atau banyak ({files:[...]}) — ikut hapus thumbnail / .srt pasangannya
   if (p === '/api/hapus' && req.method === 'POST') {
-    body(req).then(d => { const f = safeJoin(OUT, String(d.file || '')); if (!f || !fs.existsSync(f)) return json({ error: 'file nggak ada' }, 404);
-      fs.rmSync(f, { force: true }); if (!IMG.test(f)) for (const e of ['.jpg', '.webp', '.png']) fs.rmSync(f.replace(/\.[^.\\/]+$/, e), { force: true });
-      json({ ok: 1 }); }); return true;
+    body(req).then(d => {
+      const L = (Array.isArray(d.files) ? d.files : [d.file]).map(x => safeJoin(OUT, String(x || ''))).filter(f => f && fs.existsSync(f));
+      if (!L.length) return json({ error: 'file nggak ada' }, 404);
+      for (const f of L) {
+        fs.rmSync(f, { force: true });
+        const pas = /\.txt$/i.test(f) ? ['.srt'] : IMG.test(f) ? [] : ['.jpg', '.webp', '.png'];
+        for (const e of pas) fs.rmSync(f.replace(/\.[^.\\/]+$/, e), { force: true });
+      }
+      json({ ok: 1, dihapus: L.length });
+    }); return true;
   }
+  // Docker restart: unless-stopped -> nyala lagi pakai kode terbaru (dipakai habis update kode). Nunggu kalau ada yang lagi jalan.
+  if (p === '/api/restart' && req.method === 'POST') { const sibuk = jobs.filter(j => j.status === 'jalan').length; json({ ok: sibuk ? 0 : 1, sibuk }); if (!sibuk) setTimeout(() => process.exit(0), 300); return true; }
   if (p === '/api/buka' && req.method === 'POST') { if (process.platform === 'win32') spawn('explorer.exe', [OUT], { detached: true }); json({ ok: process.platform === 'win32' ? 1 : 0 }); return true; }
   // thumbnail dari situs aslinya (lewat server: banyak CDN nolak di-embed langsung)
   if (p === '/api/thumb') {
@@ -205,7 +342,37 @@ function handle(req, res) {
 }
 const PORT = +process.env.PORT || 4322;
 http.createServer(handle).listen(PORT, process.env.HOST || '0.0.0.0', () => console.log(`Magnolia Downloader: http://localhost:${PORT}\nHasil: ${OUT}`));
-// di NAS/Docker: update yt-dlp + gallery-dl tiap nyala (situs sering ganti format)
-if (process.platform !== 'win32') run(['-m', 'pip', 'install', '-q', '-U', '--break-system-packages', 'yt-dlp[default,curl-cffi]', 'gallery-dl']).then(r => console.log('update downloader selesai', r.code));
+// di NAS/Docker: update yt-dlp + gallery-dl tiap nyala (situs sering ganti format) + pastikan Whisper (transkrip) terpasang
+if (process.platform !== 'win32') run(['-m', 'pip', 'install', '-q', '-U', '--break-system-packages', 'yt-dlp[default,curl-cffi]', 'gallery-dl'])
+  .then(() => run(['-m', 'pip', 'install', '-q', '--break-system-packages', 'faster-whisper'])).then(r => console.log('update downloader + whisper selesai', r.code, r.err.slice(-300)));
+fs.rmSync(TMP, { recursive: true, force: true });                // sisa audio sementara dari sesi sebelumnya
+// ---------- TAILSCALE: akses dari luar kantor (HP/laptop di jaringan lain), privat buat device di tailnet ----------
+// binary Linux di .tailscale/bin, state (kunci login) di .tailscale/state — RAHASIA, sudah di .gitignore. Hostname: magnolia -> http://magnolia
+const TSDIR = path.join(ROOT, '.tailscale'), TSBIN = path.join(TSDIR, 'bin'), TSSOCK = '/tmp/magnolia-ts.sock';
+let ts = { status: 'tidak dipasang', login: '', ip: '', nama: '' };
+const tsc = (args, onLine) => new Promise(res => {
+  const p = spawn(path.join(TSBIN, 'tailscale'), ['--socket=' + TSSOCK, ...args]); let out = '';
+  const h = d => { out = (out + d).slice(-20000); if (onLine) onLine(String(d)); };
+  p.stdout.on('data', h); p.stderr.on('data', h); p.on('close', code => res({ code, out })); p.on('error', e => res({ code: -1, out: String(e) }));
+});
+async function tsCek() {
+  const r = await tsc(['status', '--json', '--peers=false']);
+  try { const s = JSON.parse(r.out.slice(r.out.indexOf('{'))); ts.ip = (s.Self && s.Self.TailscaleIPs || [])[0] || ''; ts.nama = s.Self ? String(s.Self.DNSName || '').replace(/\.$/, '') : '';
+    ts.status = s.BackendState === 'Running' ? 'jalan' : s.BackendState === 'NeedsLogin' ? 'perlu login' : String(s.BackendState || '?'); } catch {}
+}
+async function mulaiTailscale() {
+  if (process.platform === 'win32' || !fs.existsSync(path.join(TSBIN, 'tailscaled'))) return;
+  for (const b of ['tailscale', 'tailscaled']) try { fs.chmodSync(path.join(TSBIN, b), 0o755); } catch {}
+  fs.mkdirSync(path.join(TSDIR, 'state'), { recursive: true });
+  ts.status = 'nyalain';
+  const d = spawn(path.join(TSBIN, 'tailscaled'), ['--tun=userspace-networking', '--socket=' + TSSOCK, '--statedir=' + path.join(TSDIR, 'state')], { stdio: 'ignore' });
+  d.on('exit', c => { ts.status = 'mati (kode ' + c + ')'; });
+  await new Promise(r => setTimeout(r, 4000));
+  // belum login -> link login muncul di /api/tailscale
+  tsc(['up', '--hostname=magnolia', '--timeout=0'], l => { const m = /https:\/\/login\.tailscale\.com\/\S+/.exec(l); if (m) { ts.login = m[0]; ts.status = 'perlu login'; } })
+    .then(async () => { ts.login = ''; await tsCek(); await tsc(['serve', '--bg', '--http=80', 'http://127.0.0.1:' + PORT]); await tsCek(); });
+  setInterval(tsCek, 30e3); setTimeout(tsCek, 8000);
+}
+mulaiTailscale().catch(e => { ts.status = 'gagal: ' + e.message; });
 process.on('uncaughtException', e => console.log('ERROR (server tetap jalan):', e && e.stack || e));
 process.on('unhandledRejection', e => console.log('ERROR promise:', e && e.stack || e));

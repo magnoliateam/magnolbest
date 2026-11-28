@@ -79,13 +79,22 @@ textarea.bulk{width:100%;margin-top:10px;padding:11px 13px;font:500 14px Inter,s
 .aud{aspect-ratio:9/16;background:#202a0a center/cover no-repeat;display:grid;place-items:center}.aud svg{width:56px;height:56px}
 .vid audio{width:100%;display:block}
 .aksi{display:flex;gap:6px;margin-top:9px}
-.mini{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:34px;height:32px;padding:0 10px;font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:none;color:var(--ink);border-radius:10px;background:var(--card2);border:1px solid var(--line)}
+.mini{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:34px;height:32px;padding:0 10px;font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:none;color:var(--ink);border-radius:10px;background:var(--card2);border:1px solid var(--line)}
 .mini:active{transform:scale(.96)}.mini svg{width:16px;height:16px}
 .mini.kuning{background:var(--lime);color:#111;border-color:var(--lime);flex:1}.mini.merah{background:#3a1820;border-color:#5a2230;color:#ff9fb2}
 .ptab{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ptab::-webkit-scrollbar{display:none}
 .pt{flex:none;display:flex;align-items:center;gap:8px;padding:9px 12px 9px 10px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);color:var(--mut);font:600 13px Inter,sans-serif;cursor:pointer}
 .pt svg{width:20px;height:20px;color:var(--ink)}.pt i{font-style:normal;background:var(--card2);color:var(--ink);border-radius:99px;padding:0 7px;font-size:12px;line-height:18px}
 .pt.on{border-color:var(--lime);color:var(--ink)}.pt.on svg{color:var(--lime)}.pt.on i{background:var(--lime);color:#111}
+.stats{grid-template-columns:repeat(4,1fr)!important}
+.chip.q{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.2;padding:8px 13px;border-radius:12px}.chip.q small{font-size:11px;opacity:.65;font-weight:500}.chip.q b{font-size:14px}
+.seg.big{margin:0 0 14px}.seg.big button{padding:12px 6px;font-size:15px;font-weight:700}
+.vid.tr .teks{aspect-ratio:9/16;padding:14px;font-size:12.5px;line-height:1.55;color:#cfcfcf;overflow:hidden;background:linear-gradient(#151a0a,#111);white-space:pre-wrap;-webkit-mask-image:linear-gradient(#000 75%,transparent)}
+.vid.sel{cursor:pointer;position:relative;outline:2px solid transparent;transition:.12s}.vid.sel.on{outline-color:var(--lime)}
+.cek{position:absolute;z-index:2;top:10px;left:10px;width:28px;height:28px;border-radius:9px;border:2px solid #fff;background:#0008;display:grid;place-items:center;font-weight:800;color:#111}.cek.on{background:var(--lime);border-color:var(--lime)}
+.vid.sel video,.vid.sel audio,.vid.sel a,.vid.sel .mini{pointer-events:none}
+.pbar{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:10px 12px;box-shadow:0 10px 40px #000}
+@media(min-width:960px){.pbar{bottom:24px;left:calc(50% + 120px)}}
 .filt{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.filt::-webkit-scrollbar{display:none}.filt .chip{white-space:nowrap}
 .job{padding:12px;margin-bottom:10px;display:flex;gap:12px}
 .job .th{width:56px;height:74px;flex:none;border-radius:10px;background:#2a2a2a center/cover no-repeat;display:grid;place-items:center;color:var(--mut)}
@@ -113,7 +122,7 @@ code{background:#222;padding:1px 5px;border-radius:5px}
 /* laptop/PC: menu di samping kiri, beranda 2 kolom, hasil grid otomatis */
 @media(min-width:960px){
  body{background:radial-gradient(circle at 70% -10%,#1a1f0c,#0b0b0b 55%)}
- .phone{max-width:1280px;margin:0 0 0 240px;padding:28px 40px 40px}
+ .phone{max-width:none;margin:0 0 0 240px;padding:28px 40px 40px}
  .top .pillbar{visibility:hidden}
  .tabbar{top:0;bottom:0;right:auto;width:240px;border-top:0;border-right:1px solid var(--line);padding:24px 14px;background:#0e0e0e}
  .tabbar .in{display:flex;flex-direction:column;gap:6px;max-width:none}
@@ -132,7 +141,10 @@ code{background:#222;padding:1px 5px;border-radius:5px}
  #jobs{grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px}
  .mini:hover,.chip:hover{filter:brightness(1.15)}
 }
-@media(min-width:1500px){.phone{max-width:1440px}}
+/* layar lebar (2K/4K): kolom kiri lebih lega, kartu sedikit lebih besar */
+@media(min-width:1600px){#v-home.on{grid-template-columns:420px 1fr;gap:32px}.phone{padding:32px 48px 48px}.list{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+@media(min-width:2200px){body{font-size:16px}.tabbar{width:270px}.phone{margin-left:270px}#v-home.on{grid-template-columns:460px 1fr}.list{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}}
+.baru-h{display:flex;align-items:center;justify-content:space-between}.baru-h a{font-size:14px;font-weight:600;text-decoration:none}
 </style></head><body>
 <div class="phone">
  <div class="top">
@@ -153,7 +165,7 @@ code{background:#222;padding:1px 5px;border-radius:5px}
   </div>
   <div class="kanan">
   <div class="b panel">
-   <h2>Download</h2>
+   <div class="seg big" id="tabmode"><button data-t="download" class="on">⬇ Download</button><button data-t="transkrip">📝 Transkrip</button></div>
    <div class="row" id="satu">
     <label class="inp"><b>#</b><input id="lnk" placeholder="Tempel link IG / YT / TT / X / Pinterest" autocomplete="off" inputmode="url">
      <span class="paste" title="Tempel dari clipboard" onclick="paste()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="11" height="14" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/></svg></span></label>
@@ -163,14 +175,17 @@ code{background:#222;padding:1px 5px;border-radius:5px}
    <div class="more"><span class="chip" id="c-bulk" onclick="togBulk()">+ Banyak link</span></div>
    <div id="hasilcek"></div>
    <div id="opsi" style="display:none">
-    <div class="lbl">Ambil sebagai</div>
-    <div class="seg" id="seg-mode"><button data-v="video" class="on">🎬 Video</button><button data-v="audio">🎵 MP3</button><button data-v="foto">🖼 Gambar</button></div>
+    <div id="modewrap"><div class="lbl">Ambil sebagai</div>
+    <div class="seg" id="seg-mode"><button data-v="video" class="on">🎬 Video</button><button data-v="audio">🎵 MP3</button><button data-v="foto">🖼 Gambar</button><button data-v="transkrip">📝 Transkrip</button></div></div>
     <div id="qwrap"><div class="lbl">Kualitas</div><div class="more" id="seg-q"></div></div>
+    <div id="lwrap" style="display:none"><div class="lbl">Bahasa video</div><div class="more" id="seg-l"></div>
+     <div class="url" style="margin-top:8px">YouTube yang ada subtitle-nya langsung jadi (cepat). Selain itu pakai Whisper di NAS, kira-kira 1–2× durasi video.</div></div>
     <button class="kirim" onclick="unduh()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span id="kirimt">Download</span></button>
    </div>
    <div id="msg" class="msg"></div>
   </div>
   <div class="b note" id="note"></div>
+  <div id="baru"></div>
   </div>
  </section>
 
@@ -180,6 +195,7 @@ code{background:#222;padding:1px 5px;border-radius:5px}
   <div class="ptab" id="ptab"></div>
   <div class="filt" id="filt" style="margin-top:10px"></div>
   <div class="list" id="list"></div>
+  <div class="b pbar" id="pbar" style="display:none"></div>
  </section>
 
  <section id="v-antrian" class="view">
@@ -194,6 +210,8 @@ code{background:#222;padding:1px 5px;border-radius:5px}
  <button class="tb" data-t="antrian" onclick="show('antrian')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Antrian<span class="n" id="tbn" style="display:none"></span></button>
 </div></nav>
 <script>
+// kebuka sebagai file (file:///...index.html) -> nggak bisa ngobrol sama server; pindah ke alamat server NAS
+if(location.protocol==='file:')location.replace('http://192.168.1.12:4322/');
 const $=s=>document.querySelector(s),A='/api/';
 const LOGO="data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"%3E %3Cdefs%3E  %3ClinearGradient id=\"p\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"%3E%3Cstop offset=\"0\" stop-color=\"%23E4FF7A\"/%3E%3Cstop offset=\"1\" stop-color=\"%238FBF12\"/%3E%3C/linearGradient%3E  %3ClinearGradient id=\"q\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"%3E%3Cstop offset=\"0\" stop-color=\"%23C6F432\"/%3E%3Cstop offset=\"1\" stop-color=\"%235E8209\"/%3E%3C/linearGradient%3E  %3CradialGradient id=\"bg\" cx=\".5\" cy=\".35\" r=\".75\"%3E%3Cstop offset=\"0\" stop-color=\"%231d2410\"/%3E%3Cstop offset=\"1\" stop-color=\"%230b0b0b\"/%3E%3C/radialGradient%3E %3C/defs%3E %3Crect width=\"512\" height=\"512\" rx=\"116\" fill=\"url%28%23bg%29\"/%3E %3Cg transform=\"translate%28256 272%29\"%3E    %3Cpath d=\"M0 40C-70 20-150-40-150-120C-90-120-30-80 0 0Z\" fill=\"url%28%23q%29\"/%3E  %3Cpath d=\"M0 40C70 20 150-40 150-120C90-120 30-80 0 0Z\" fill=\"url%28%23q%29\"/%3E    %3Cpath d=\"M0 50C-60 50-120 10-128-60C-70-70-20-30 0 30Z\" fill=\"url%28%23p%29\" opacity=\".95\"/%3E  %3Cpath d=\"M0 50C60 50 120 10 128-60C70-70 20-30 0 30Z\" fill=\"url%28%23p%29\" opacity=\".95\"/%3E    %3Cpath d=\"M0 60C-52 30-62-60 0-170C62-60 52 30 0 60Z\" fill=\"url%28%23p%29\"/%3E    %3Cpath d=\"M0-104V-6M-34-40 0-6 34-40\" fill=\"none\" stroke=\"%230b0b0b\" stroke-width=\"22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/%3E  %3Cpath d=\"M-92 92H92\" stroke=\"%23C6F432\" stroke-width=\"22\" stroke-linecap=\"round\"/%3E %3C/g%3E%3C/svg%3E";document.querySelectorAll('img.logo').forEach(i=>i.src=LOGO);
 Object.defineProperty(HTMLElement.prototype,'h',{set(v){if(this._h!==v){this._h=v;this.innerHTML=v;}},get(){return this._h}});
@@ -210,11 +228,18 @@ const IC={
  note:'<svg viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'};
 const PL=['Instagram','YouTube','TikTok','X','Pinterest'],PN={Instagram:'IG',YouTube:'YT',TikTok:'TT',X:'X',Pinterest:'Pin'};
 const platOf=u=>{try{const h=new URL(u).hostname;return /instagr/.test(h)?'Instagram':/youtu/.test(h)?'YouTube':/tiktok/.test(h)?'TikTok':/(^|\.)x\.com|twitter/.test(h)?'X':/pinterest|pin\.it/.test(h)?'Pinterest':'Lainnya';}catch{return'';}};
-let files=[],jobs=[],ST={},view='home',fp='',fj='',INFO=null,mode='video',kual='best',bulk=false;
+let files=[],jobs=[],ST={},view='home',fp='',fj='',INFO=null,mode='video',kual='best',bahasa='auto',bulk=false,pilih=null;
+const BHS=[['auto','Otomatis'],['id','Indonesia'],['en','English']];let tab='download';
+const modeAwal=t=>tab==='transkrip'?'transkrip':(t==='foto'?'foto':'video');
+function setTab(t){tab=t;document.querySelectorAll('#tabmode button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ $('#lnk').placeholder=t==='transkrip'?'Tempel link video buat ditranskrip (IG / YT / TT / X / Pinterest)':'Tempel link IG / YT / TT / X / Pinterest';
+ $('#bulk').placeholder=t==='transkrip'?'Tempel banyak link, satu per baris (maks 50). Semua ditranskrip.':'Tempel banyak link sekaligus, satu per baris (maks 50). Semua langsung masuk antrian.';
+ $('#modewrap').style.display=t==='transkrip'?'none':'block';
+ if(INFO||bulk)setMode(modeAwal(INFO&&INFO.tipe));}
 function show(v){view=v;document.querySelectorAll('.tb[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===v));document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));render();scrollTo(0,0);}
 async function paste(){try{$('#lnk').value=(await navigator.clipboard.readText()).trim();cek();}catch{$('#lnk').focus();}}
 function togBulk(){bulk=!bulk;$('#c-bulk').classList.toggle('on',bulk);$('#satu').style.display=bulk?'none':'flex';$('#bulk').style.display=bulk?'block':'none';
- $('#hasilcek').innerHTML='';INFO=null;$('#opsi').style.display=bulk?'block':'none';$('#kirimt').textContent=bulk?'Download semua':'Download';setMode('video');if(bulk)$('#bulk').focus();}
+ $('#hasilcek').innerHTML='';INFO=null;$('#opsi').style.display=bulk?'block':'none';setMode(modeAwal());if(bulk)$('#bulk').focus();}
 const dur=s=>{s=Math.round(s||0);if(!s)return'';const h=Math.floor(s/3600),m=Math.floor(s%3600/60),d=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+d:m+':'+d;};
 const thumbUrl=t=>t?A+'thumb?u='+encodeURIComponent(t):'';
 async function cek(){const url=$('#lnk').value.trim(),m=$('#msg');m.className='msg';m.textContent='';
@@ -225,77 +250,108 @@ async function cek(){const url=$('#lnk').value.trim(),m=$('#msg');m.className='m
   if(!j.ok){$('#hasilcek').innerHTML='';m.className='msg err';m.innerHTML=esc(j.error||'Link nggak kebaca.')+'<br><span class="chip" style="display:inline-block;margin-top:8px" onclick="paksa()">Coba download aja</span>';return;}
   INFO=j;const th=thumbUrl(j.thumb);
   $('#hasilcek').innerHTML=`<div class="b pv"><div class="th" style="${th?`background-image:url('${th}')`:''}">${j.durasi?`<span>${dur(j.durasi)}</span>`:''}</div><div style="min-width:0"><div class="t">${esc(j.judul||'(tanpa judul)')}</div><div class="m">${esc(j.platform)}${j.akun?' · '+esc(j.akun):''}${j.jumlah>1?' · '+j.jumlah+' item':''}${j.tinggi[0]?' · maks '+j.tinggi[0]+'p':''}</div></div></div>`;
-  setMode(j.tipe==='foto'?'foto':'video');$('#seg-mode [data-v=video]').disabled=$('#seg-mode [data-v=audio]').disabled=j.tipe==='foto';
+  setMode(modeAwal(j.tipe));$('#seg-mode [data-v=video]').disabled=$('#seg-mode [data-v=audio]').disabled=$('#seg-mode [data-v=transkrip]').disabled=j.tipe==='foto';
   $('#opsi').style.display='block';
- }catch{$('#hasilcek').innerHTML='';m.className='msg err';m.textContent='Server nggak nyaut.';}
+ }catch(e){$('#hasilcek').innerHTML='';m.className='msg err';m.textContent=navigator.onLine?'Server nggak bisa dihubungi ('+location.host+'). Pastikan NAS nyala, lalu buka ulang shortcut-nya.':'Internet / Wi-Fi putus.';}
  finally{$('#cek').disabled=false;}}
-function paksa(){INFO={url:$('#lnk').value.trim(),tinggi:[],tipe:'video'};$('#msg').textContent='';$('#seg-mode [data-v=video]').disabled=$('#seg-mode [data-v=audio]').disabled=false;setMode('video');$('#opsi').style.display='block';}
+function paksa(){INFO={url:$('#lnk').value.trim(),tinggi:[],tipe:'video'};$('#msg').textContent='';$('#seg-mode [data-v=video]').disabled=$('#seg-mode [data-v=audio]').disabled=$('#seg-mode [data-v=transkrip]').disabled=false;setMode(modeAwal());$('#opsi').style.display='block';}
 function setMode(v){mode=v;document.querySelectorAll('#seg-mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- $('#qwrap').style.display=v==='video'?'block':'none';
- const T=INFO&&INFO.tinggi||[],Q=[['best','Terbaik (H.264)']];for(const h of [1080,720,480])if(!T.length||T.some(x=>x>=h)&&T[0]>h)Q.push([String(h),h+'p']);if(!T.length||T[0]>1080)Q.push(['max','Asli / 4K']);
+ $('#qwrap').style.display=v==='video'?'block':'none';$('#lwrap').style.display=v==='transkrip'?'block':'none';
+ $('#kirimt').textContent=(v==='transkrip'?'Transkrip':'Download')+(bulk?' semua':'');
+ $('#seg-l').innerHTML=BHS.map(b=>`<span class="chip ${b[0]===bahasa?'on':''}" onclick="bahasa='${b[0]}';setMode(mode)">${b[1]}</span>`).join('');
+ // kualitas 4K -> 144p, cuma yang tersedia di video ini (kalau belum dicek / banyak link: tampil semua)
+ const T=INFO&&INFO.tinggi||[],top=T[0]||0,LV=[[2160,'4K'],[1440,'2K'],[1080,'1080p'],[720,'720p'],[480,'480p'],[360,'360p'],[240,'240p'],[144,'144p']];
+ const Q=[['best','Otomatis','H.264 · aman buat edit']];
+ for(const [h,l] of LV)if(!T.length||T.some(x=>x>=h*0.9&&x<=h*1.12))Q.push([String(h),l,h>1080?'VP9/AV1':h>=720?'HD':'hemat kuota']);
  if(!Q.some(q=>q[0]===kual))kual='best';
- $('#seg-q').innerHTML=Q.map(q=>`<span class="chip ${q[0]===kual?'on':''}" onclick="kual='${q[0]}';setMode(mode)">${q[1]}</span>`).join('');}
+ $('#seg-q').innerHTML=Q.map(q=>`<span class="chip q ${q[0]===kual?'on':''}" onclick="kual='${q[0]}';setMode(mode)"><b>${q[1]}</b><small>${q[2]}</small></span>`).join('')+
+  (+kual>1080?'<div class="url" style="width:100%;margin-top:4px">Di atas 1080p biasanya format VP9/AV1: jalan di HP & browser, tapi Premiere lama kadang nggak bisa baca.</div>':'');}
 document.querySelectorAll('#seg-mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.v));
+document.querySelectorAll('#tabmode button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 $('#lnk').addEventListener('keydown',e=>{if(e.key==='Enter')cek();});
 $('#lnk').addEventListener('paste',()=>setTimeout(cek,30));
 async function unduh(){const m=$('#msg');let d;
- if(bulk){const urls=$('#bulk').value.split(/\s+/).filter(s=>/^https?:\/\//.test(s));if(!urls.length){m.className='msg err';m.textContent='Belum ada link.';return;}d={urls,mode,kualitas:kual};}
- else{if(!INFO)return;d={url:INFO.url,mode,kualitas:kual,judul:INFO.judul,thumb:INFO.thumb};}
+ if(bulk){const urls=$('#bulk').value.split(/\s+/).filter(s=>/^https?:\/\//.test(s));if(!urls.length){m.className='msg err';m.textContent='Belum ada link.';return;}d={urls,mode,kualitas:kual,bahasa};}
+ else{if(!INFO)return;d={url:INFO.url,mode,kualitas:kual,bahasa,judul:INFO.judul,thumb:INFO.thumb};}
  try{const r=await fetch(A+'download',{method:'POST',body:JSON.stringify(d)});const j=await r.json();if(!r.ok)throw new Error(j.error||'gagal');
   m.className='msg';m.innerHTML=`✓ ${j.jobs.length} masuk antrian. <a href="#" onclick="show('antrian');return false">Lihat antrian →</a>`;
   $('#lnk').value='';$('#bulk').value='';$('#hasilcek').innerHTML='';if(!bulk){$('#opsi').style.display='none';INFO=null;}load();
  }catch(x){m.className='msg err';m.textContent=x.message;}}
 async function post(p,o){const r=await fetch(A+p,{method:'POST',body:JSON.stringify(o||{})});return r.json().catch(()=>({}));}
 async function hapus(f){if(!confirm('Hapus '+f.split('/').pop()+'?'))return;const j=await post('hapus',{file:f});if(j.error)alert(j.error);load();}
+async function hapusBanyak(L,tanya){if(!L.length)return;if(tanya!==false&&!confirm('Hapus '+L.length+' file?'))return;const j=await post('hapus',{files:L});if(j.error)alert(j.error);pilih=pilih&&new Set();load();}
+async function transkripFile(f){const b=prompt('Transkrip "'+nama(f)+'"\nBahasa: auto / id / en','auto');if(b===null)return;
+ const j=await post('download',{file:f,mode:'transkrip',bahasa:(b||'auto').trim().toLowerCase()});if(j.error)return alert(j.error);show('antrian');load();}
+async function salin(f,el){try{const t=await fetch(F(f)).then(r=>r.text());await navigator.clipboard.writeText(t);const o=el.innerHTML;el.textContent='✓ Tersalin';setTimeout(()=>el.innerHTML=o,1500);}catch{window.open(F(f),'_blank');}}
+function togPilih(){pilih=pilih?null:new Set();render();}
+function pilihIni(f){if(!pilih)return;pilih.has(f)?pilih.delete(f):pilih.add(f);render();}
+async function hapusJobFile(id){const j=jobs.find(x=>x.id===id);if(!j||!confirm('Hapus file hasil ini dari NAS?'))return;await hapusBanyak(j.file||[],false);await post('hapusjob',{id});load();}
 async function batal(id){await post('batal',{id});load();}
 async function ulang(id){await post('ulang',{id});load();}
 async function hapusJob(id){await post('hapusjob',{id});load();}
 async function bersih(){await post('bersih');load();}
-async function load(){try{[jobs,files,ST]=await Promise.all([fetch(A+'jobs').then(r=>r.json()),fetch(A+'files').then(r=>r.json()),fetch(A+'status').then(r=>r.json())]);render();}
- catch{$('#srv').innerHTML='<span style="color:var(--pk)">○ server mati</span>';}}
+// "server mati" cuma kalau server beneran nggak bisa dihubungi; error tampilan dicatat di console, bukan dibilang server mati
+const ambil=async n=>{let r;try{r=await fetch(A+n,{cache:'no-store'});}catch(e){throw new Error('nggak bisa konek ke '+location.host+' ('+n+')');}
+ if(!r.ok)throw new Error(n+': HTTP '+r.status);const t=await r.text();try{return JSON.parse(t);}catch{throw new Error(n+': balasan bukan JSON ('+t.slice(0,60)+')');}};
+async function load(){try{[jobs,files,ST]=await Promise.all([ambil('jobs'),ambil('files'),ambil('status')]);}
+ catch(e){window.putus=1;$('#msg').className='msg err';$('#msg').textContent='Detail: '+e.message;$('#srv').innerHTML='<span style="color:var(--pk)">○ server nggak kehubung, nyoba lagi…</span>';return;}if(window.putus&&/^Detail:/.test($('#msg').textContent))$('#msg').textContent='';window.putus=0;
+ try{render();}catch(e){console.error('render',e);}}
+addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(render,200);});
 const tgl=ms=>new Date(ms).toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+new Date(ms).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
 const mb=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const nama=n=>n.split('/').pop().replace(/\s*\[[^\]]+\]\.[^.]+$/,'').replace(/\.[^.]+$/,'');
 const F=n=>'/f/'+n.split('/').map(encodeURIComponent).join('/'),U=n=>'/unduh/'+n.split('/').map(encodeURIComponent).join('/');
-function kartu(v){const th=v.thumb?F(v.thumb):'';
+function kartu(v){const th=v.thumb?F(v.thumb):'',dipilih=pilih&&pilih.has(v.name);
+ const cb=pilih?`<div class="cek ${dipilih?'on':''}">${dipilih?'✓':''}</div>`:'',pk=pilih?` sel${dipilih?' on':''}" onclick="pilihIni(this.dataset.f)" data-f="${esc(v.name)}`:'';
+ if(v.jenis==='transkrip')return `<div class="b vid tr${pk}">${cb}<div class="teks">${esc(v.cuplikan)}${v.size>600?'…':''}</div><div class="n"><div class="t">📝 ${esc(nama(v.name))}</div><div class="m">${esc(PN[v.platform]||v.platform)} · ${tgl(v.mtime)} · ${mb(v.size)}</div>
+ <div class="aksi"><span class="mini kuning" onclick="event.stopPropagation();salin(this.dataset.f,this)" data-f="${esc(v.name)}">Salin teks</span><a class="mini" href="${U(v.name)}" download title="Unduh .txt">TXT</a>${v.srt?`<a class="mini" href="${U(v.srt)}" download title="Unduh subtitle .srt">SRT</a>`:''}<span class="mini merah" onclick="event.stopPropagation();hapus(this.dataset.f)" data-f="${esc(v.name)}" title="Hapus">${IC.del}</span></div></div></div>`;
  const media=v.jenis==='video'?`<video src="${F(v.name)}" ${th?`poster="${th}"`:''} controls preload="none" playsinline></video>`:
   v.jenis==='audio'?`<div class="aud" style="${th?`background-image:linear-gradient(#0008,#0008),url('${th}')`:''}">${IC.note}</div><audio src="${F(v.name)}" controls preload="none"></audio>`:
   `<a href="${F(v.name)}" target="_blank"><img class="f" src="${th}" loading="lazy"></a>`;
- return `<div class="b vid">${media}<div class="n"><div class="t" title="${esc(v.name)}">${esc(nama(v.name))}</div><div class="m">${esc(PN[v.platform]||v.platform)} · ${tgl(v.mtime)} · ${mb(v.size)}</div>
- <div class="aksi"><a class="mini kuning" href="${U(v.name)}" download>${IC.dl}Simpan</a><span class="mini merah" onclick="hapus(this.dataset.f)" data-f="${esc(v.name)}" title="Hapus">${IC.del}</span></div></div></div>`;}
+ return `<div class="b vid${pk}">${cb}${media}<div class="n"><div class="t" title="${esc(v.name)}">${esc(nama(v.name))}</div><div class="m">${esc(PN[v.platform]||v.platform)} · ${tgl(v.mtime)} · ${mb(v.size)}</div>
+ <div class="aksi"><a class="mini kuning" href="${U(v.name)}" download>${IC.dl}Simpan</a>${v.jenis!=='foto'?`<span class="mini" onclick="event.stopPropagation();transkripFile(this.dataset.f)" data-f="${esc(v.name)}" title="Transkrip">📝</span>`:''}<span class="mini merah" onclick="event.stopPropagation();hapus(this.dataset.f)" data-f="${esc(v.name)}" title="Hapus">${IC.del}</span></div></div></div>`;}
 function kartuJob(j){const th=thumbUrl(j.thumb),aktif=/antri|jalan/.test(j.status);
- const md={video:'🎬 Video'+(j.kualitas&&j.kualitas!=='best'?' '+(j.kualitas==='max'?'asli':j.kualitas+'p'):''),audio:'🎵 MP3',foto:'🖼 Gambar'}[j.mode];
+ const md={video:'🎬 Video'+(j.kualitas&&j.kualitas!=='best'?' '+(j.kualitas==='max'?'asli':j.kualitas+'p'):''),audio:'🎵 MP3',foto:'🖼 Gambar',transkrip:'📝 Transkrip'+(j.bahasaDeteksi?' · '+j.bahasaDeteksi:'')}[j.mode];
  let o=`<div class="b job"><div class="th" style="${th?`background-image:url('${th}')`:''}">${th?'':IC[j.platform]||IC.Lainnya}</div><div class="bd">
  <div class="jh"><span class="pill s-${j.status}">${esc(j.status)}</span><span style="color:var(--mut);font-size:12px">${esc(md)}</span><span style="flex:1"></span>
  ${aktif?`<span class="mini" onclick="batal('${j.id}')" title="Batal">✕</span>`:''}${/gagal|batal/.test(j.status)?`<span class="mini" onclick="ulang('${j.id}')" title="Coba lagi">↻</span>`:''}${!aktif?`<span class="mini merah" onclick="hapusJob('${j.id}')" title="Hapus dari daftar">${IC.del}</span>`:''}</div>
  <div class="jt" style="margin-top:6px">${esc(j.judul||(j.file&&j.file[0]?nama(j.file[0]):j.platform))}</div>`;
  if(j.status==='jalan')o+=`<div class="bar"><i style="width:${j.persen||0}%"></i></div><div class="url">${esc(j.tahap||'')}${j.persen?' · '+Math.round(j.persen)+'%':''}${j.speed&&j.persen<100?' · '+esc(j.speed):''}${j.eta&&j.persen<100?' · sisa '+esc(j.eta):''}</div>`;
- else if(j.status==='selesai'&&j.file&&j.file.length)o+=`<div class="aksi">${j.file.length===1?`<a class="mini kuning" href="${U(j.file[0])}" download>${IC.dl}Simpan ke perangkat</a>`:`<span class="mini kuning" onclick="show('hasil')">${j.file.length} file · lihat di Hasil</span>`}</div>`;
+ else if(j.status==='selesai'&&j.file&&j.file.length){const ada=j.file.filter(f=>files.some(x=>x.name===f));
+  if(!ada.length)o+=`<div class="url">File sudah dihapus.</div>`;
+  else o+=`<div class="aksi">${j.mode==='transkrip'?`<span class="mini kuning" onclick="salin(this.dataset.f,this)" data-f="${esc(ada[0])}">Salin teks</span><a class="mini" href="${F(ada[0])}" target="_blank">Lihat</a><a class="mini" href="${U(ada[0])}" download>TXT</a>`:ada.length===1?`<a class="mini kuning" href="${U(ada[0])}" download>${IC.dl}Simpan ke perangkat</a>`:`<span class="mini kuning" onclick="show('hasil')">${ada.length} file · lihat di Hasil</span>`}<span class="mini merah" onclick="hapusJobFile('${j.id}')" title="Hapus file dari NAS">${IC.del} Hapus file</span></div>`+(j.sumberTeks?`<div class="url">dari ${esc(j.sumberTeks)}</div>`:'');}
  if(j.pesan)o+=`<div class="url ${j.status==='gagal'?'err':''}">${esc(j.pesan)}</div>`;
- return o+`<div class="url">${esc(j.url)}</div></div></div>`;}
+ return o+`<div class="url">${esc(j.url||j.sumber||'')}</div></div></div>`;}
 function render(){
  const aktif=jobs.filter(j=>/antri|jalan/.test(j.status)).length;
  $('#coinv').textContent=files.length+' file';$('#bdot').style.display=$('#tbn').style.display=aktif?'block':'none';$('#tbn').textContent=aktif;
  $('#srv').innerHTML=ST.nas?'<span style="color:var(--lime)">● NAS 24 jam</span>':'<span style="color:var(--amb)">● PC</span>';
  const n=k=>files.filter(f=>f.jenis===k).length;
- $('#stats').h=`<div onclick="fp='';fj='video';show('hasil')"><b><svg viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2.4" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="#C6F432"/></svg>${n('video')}</b><span>Video</span></div><div onclick="fp='';fj='audio';show('hasil')"><b>${IC.note}${n('audio')}</b><span>Audio</span></div><div onclick="fp='';fj='foto';show('hasil')"><b><svg viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2.4" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>${n('foto')}</b><span>Gambar</span></div>`;
+ $('#stats').h=`<div onclick="fp='';fj='video';show('hasil')"><b><svg viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2.4" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="#C6F432"/></svg>${n('video')}</b><span>Video</span></div><div onclick="fp='';fj='audio';show('hasil')"><b>${IC.note}${n('audio')}</b><span>Audio</span></div><div onclick="fp='';fj='foto';show('hasil')"><b><svg viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2.4" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>${n('foto')}</b><span>Gambar</span></div><div onclick="fp='';fj='transkrip';show('hasil')"><b><svg viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>${n('transkrip')}</b><span>Transkrip</span></div>`;
  const cur=platOf($('#lnk').value.trim());
  $('#plats').h=PL.map(p=>`<div class="plat ${p===cur?'on':''}" onclick="fp='${p}';fj='';show('hasil')">${IC[p]}${PN[p]}<span class="c">${files.filter(f=>f.platform===p).length}</span></div>`).join('');
  $('#note').h=(ST.nas?'Jalan di NAS, tetap hidup walau PC mati. ':'')+'File tersimpan di <code>Magnolia Downloader\\download\\&lt;platform&gt;\\&lt;Video|Audio|Gambar&gt;</code>. Dari HP: tombol <b>Simpan</b> buat nyimpen ke galeri/Files.<br>Login: '+['Instagram','X'].map(k=>(ST.cookies||[]).includes(k)?'<span style="color:var(--lime)">'+k+' ✓</span>':k+' ✗').join(' · ')+((ST.cookies||[]).includes('X')?'':' — X wajib login: taruh <code>x.txt</code> (cookies) di folder <code>cookies</code>.');
- if(view==='hasil'){const K=[['','Semua'],['video','Video'],['audio','Audio'],['foto','Gambar']];
+ if(view==='hasil'){const K=[['','Semua'],['video','Video'],['audio','Audio'],['foto','Gambar'],['transkrip','Transkrip']];
   // tingkat 1: platform, tingkat 2: jenis (dihitung di dalam platform yang dipilih)
   const PF=['',...PL,...[...new Set(files.map(f=>f.platform))].filter(p=>!PL.includes(p))];
   $('#ptab').h=PF.map(p=>`<button class="pt ${fp===p?'on':''}" onclick="fp='${p}';fj='';render()">${p?IC[p]||IC.Lainnya:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>'}<span>${p||'Semua'}</span><i>${files.filter(f=>!p||f.platform===p).length}</i></button>`).join('');
   const LP=files.filter(f=>!fp||f.platform===fp);
-  $('#filt').h=K.map(k=>`<span class="chip ${fj===k[0]?'on':''}" onclick="fj='${k[0]}';render()">${k[1]} <b style="opacity:.6;font-weight:700">${LP.filter(f=>!k[0]||f.jenis===k[0]).length}</b></span>`).join('');
+  $('#filt').h=K.map(k=>`<span class="chip ${fj===k[0]?'on':''}" onclick="fj='${k[0]}';render()">${k[1]} <b style="opacity:.6;font-weight:700">${LP.filter(f=>!k[0]||f.jenis===k[0]).length}</b></span>`).join('')+`<span style="flex:1"></span><span class="chip ${pilih?'on':''}" onclick="togPilih()">${pilih?'Batal pilih':'☑ Pilih'}</span>`;
   const L=LP.filter(f=>!fj||f.jenis===fj);$('#hn').textContent='('+L.length+')';
   $('#ht').textContent=(fp||'Semua platform')+(fj?' · '+K.find(k=>k[0]===fj)[1]:'');
-  $('#list').h=L.length?L.slice(0,200).map(kartu).join(''):'<div class="empty">Masih kosong.</div>';}
+  $('#list').h=L.length?L.slice(0,200).map(kartu).join(''):'<div class="empty">Masih kosong.</div>';
+  window.L_ALL=()=>{L.forEach(f=>pilih.add(f.name));render();};
+  $('#pbar').style.display=pilih?'flex':'none';if(pilih)$('#pbar').h=`<span><b>${pilih.size}</b> dipilih</span><span class="chip" onclick="L_ALL()">Pilih semua (${L.length})</span><span style="flex:1"></span><span class="mini merah" style="height:40px;padding:0 16px" onclick="hapusBanyak([...pilih])">${IC.del} Hapus ${pilih.size||''}</span>`;}
+ else $('#pbar').style.display='none';
  if(view==='antrian')$('#jobs').h=jobs.length?jobs.map(kartuJob).join(''):'<div class="empty">Belum ada download.</div>';
+ // beranda: hasil terbaru (jumlah ngikutin lebar layar), biar layar lebar nggak kosong
+ if(view==='home'){const w=innerWidth,nB=w>=2200?12:w>=1600?10:w>=960?8:4,lp=pilih;pilih=null;
+  $('#baru').h=files.length?`<div class="baru-h"><h2>Terbaru</h2><a href="#" onclick="fp='';fj='';show('hasil');return false">Lihat semua (${files.length}) →</a></div><div class="list">${files.slice(0,nB).map(kartu).join('')}</div>`
+   :`<div class="b note" style="text-align:center;padding:28px 16px">Belum ada file. Tempel link di atas buat mulai download atau transkrip.</div>`;pilih=lp;}
 }
 $('#lnk').addEventListener('input',render);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 if(/^#(hasil|antrian)$/.test(location.hash))show(location.hash.slice(1));
-load();setInterval(()=>{if(jobs.some(j=>/antri|jalan/.test(j.status))||document.hasFocus())load();},2500);
+load();setInterval(()=>{if(window.putus||jobs.some(j=>/antri|jalan/.test(j.status))||document.hasFocus())load();},2500);
 </script>
 </body></html>
