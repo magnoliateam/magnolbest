@@ -221,12 +221,18 @@ const LOGO="data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" viewB
 // login: server jawab 401 -> munculin layar password; habis masuk, reload
 (()=>{const f0=window.fetch.bind(window);let tampil=0;
  function layarLogin(){if(tampil)return;tampil=1;const d=document.createElement('div');d.id='login';
-  d.innerHTML='<form><img class="logo" alt=""><h2>Magnolia Downloader</h2><p>Masukin password tim</p><input type="password" id="lpass" placeholder="Password" autocomplete="current-password" required><button>Masuk</button><div id="lerr"></div></form>';
+  d.innerHTML='<form><img class="logo" alt=""><h2>Magnolia Downloader</h2><p>Masukin password tim</p><input type="password" id="lpass" placeholder="Password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button>Masuk</button><div id="lerr"></div></form>';
   const st=document.createElement('style');st.textContent='#login{position:fixed;inset:0;z-index:999;background:#0b0b0b;display:grid;place-items:center;padding:16px}#login form{width:100%;max-width:340px;text-align:center;display:grid;gap:12px}#login .logo{width:84px;height:84px;margin:0 auto}#login h2{margin:0}#login p{margin:0;opacity:.7}#login input{padding:14px;border-radius:14px;border:1px solid #333;background:#161616;color:#fff;font-size:16px}#login button{padding:14px;border:0;border-radius:14px;background:#C6F432;color:#000;font-weight:700;font-size:15px;cursor:pointer}#lerr{color:#ff5a6e;min-height:1.2em;font-size:14px}';
   document.head.appendChild(st);document.body.appendChild(d);d.querySelector('.logo').src=LOGO;
   const i=d.querySelector('#lpass');setTimeout(()=>i.focus(),50);
-  d.querySelector('form').onsubmit=async e=>{e.preventDefault();const r=await f0('/api/login',{method:'POST',body:JSON.stringify({pass:i.value})});const j=await r.json().catch(()=>({}));
-   if(j.ok)location.reload();else{d.querySelector('#lerr').textContent=j.error||'Gagal';i.select();}};}
+  d.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=d.querySelector('button'),er=d.querySelector('#lerr');if(b.disabled)return;b.disabled=1;b.textContent='Memeriksa…';er.textContent='';
+   try{const r=await f0('/api/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass:i.value.trim()})});const j=await r.json().catch(()=>({}));
+    if(!j.ok){er.textContent=j.error||('Gagal ('+r.status+')');i.select();return;}
+    const c=await f0(A+'status',{credentials:'same-origin',cache:'no-store'});
+    if(c.status===401){er.textContent='Password benar, tapi browser ini nggak nyimpen login. Buka link-nya langsung di Chrome/Safari (jangan dari dalam WhatsApp/IG).';return;}
+    location.reload();}
+   catch(x){er.textContent='Nggak nyambung ke server. Cek internet, lalu coba lagi.';}
+   finally{b.disabled=0;b.textContent='Masuk';}};}
  window.fetch=async(...a)=>{const r=await f0(...a);if(r.status===401)layarLogin();return r;};})();
 Object.defineProperty(HTMLElement.prototype,'h',{set(v){if(this._h!==v){this._h=v;this.innerHTML=v;}},get(){return this._h}});
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -364,6 +370,16 @@ function render(){
    :`<div class="b note" style="text-align:center;padding:28px 16px">Belum ada file. Tempel link di atas buat mulai download atau transkrip.</div>`;pilih=lp;}
 }
 $('#lnk').addEventListener('input',render);
+// install app: matiin banner otomatis Chrome tiap buka; gantinya pill kecil "Install app" (bisa ditutup, nggak muncul 30 hari)
+(()=>{let ev=null;const K='tutupInstall',lama=()=>{try{return Date.now()-(+localStorage.getItem(K)||0)<30*864e5;}catch{return false;}};
+ const sudah=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!sudah()&&!lama())pill();});
+ addEventListener('appinstalled',()=>{ev=null;const p=document.getElementById('instpill');if(p)p.remove();});
+ function pill(){if(document.getElementById('instpill'))return;const d=document.createElement('div');d.id='instpill';
+  d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:4px;background:#1c1c1c;border:1px solid #333;border-radius:99px;padding:4px 4px 4px 6px;box-shadow:0 8px 30px rgba(0,0,0,.6);font:600 13px Inter,system-ui,sans-serif';
+  d.innerHTML='<button style="border:0;background:#C6F432;color:#111;border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">📲 Install app</button><button title="Tutup" style="border:0;background:none;color:#888;font-size:16px;padding:6px 10px;cursor:pointer">✕</button>';
+  const [a,x]=d.querySelectorAll('button');a.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice.catch(()=>{});ev=null;d.remove();};
+  x.onclick=()=>{try{localStorage.setItem(K,Date.now());}catch{}d.remove();};document.body.appendChild(d);}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 if(/^#(hasil|antrian)$/.test(location.hash))show(location.hash.slice(1));
 load();setInterval(()=>{if(window.putus||jobs.some(j=>/antri|jalan/.test(j.status))||document.hasFocus())load();},2500);
