@@ -297,7 +297,7 @@ function handle(req, res) {
   if (p === '/api/login' && req.method === 'POST') { body(req).then(d => {
     const ip = ipDari(req), g = gagalLogin[ip] || [0, 0], s = sandi();
     if (g[0] >= 5 && Date.now() - g[1] < 60e3) return json({ ok: 0, error: 'Kebanyakan salah, tunggu 1 menit.' }, 429);
-    if (!s || String(d.pass || '') === s) { delete gagalLogin[ip];
+    if (!s || String(d.pass || '').trim() === s) { delete gagalLogin[ip];
       res.setHeader('Set-Cookie', `mg=${tokenDari(s)}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax`); return json({ ok: 1 }); }
     gagalLogin[ip] = [g[0] + 1, Date.now()]; json({ ok: 0, error: 'Password salah.' }, 401); }); return true; }
   if (p === '/api/logout' && req.method === 'POST') { res.setHeader('Set-Cookie', 'mg=; Path=/; Max-Age=0'); json({ ok: 1 }); return true; }
